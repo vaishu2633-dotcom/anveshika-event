@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inauguration | Anveshika IKS Club</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#fdfbf4',
+                        maroon: '#6e1d20',
+                        gold: '#b68e36',
+                        darkBg: '#050507',
+                        darkSurface: '#0f0f12',
+                        darkAccent: '#facc15',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        cinzel: ['"Cinzel"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        html { scroll-behavior: smooth; }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .blur-orb {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .nav-link {
+            position: relative;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #b68e36;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .ritual-item {
+            border-left: 2px solid #b68e36;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Modal specific styles */
+        #invitationModal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-cream dark:bg-darkBg text-stone-900 dark:text-stone-100 transition-colors duration-500 overflow-x-hidden font-sans">
+
+    <!-- Background Layer -->
+    <canvas id="particle-canvas"></canvas>
+    <div class="hidden dark:block">
+        <div class="blur-orb bg-gold top-[-10%] left-[-10%]"></div>
+        <div class="blur-orb bg-maroon bottom-[-10%] right-[-10%]"></div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-white/95 dark:bg-darkBg/90 backdrop-blur-md border-b border-stone-200 dark:border-white/5 shadow-sm transition-all duration-300" id="mainNav">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full border border-gold/30 flex items-center justify-center bg-white overflow-hidden p-1 shadow-sm">
+                    <img src="logo.jpeg" alt="Logo" class="w-full h-full object-contain" onerror="this.src='https://ui-avatars.com/api/?name=Anveshika&background=6e1d20&color=fff'">
+                </div>
+                <div>
+                    <h1 class="font-cinzel font-bold text-xl text-maroon dark:text-darkAccent leading-none tracking-wider">ANVESHIKA</h1>
+                    <p class="text-[9px] uppercase tracking-[0.3em] text-stone-500 dark:text-stone-400 font-bold">IKS Club • DYPCOE</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 uppercase">
+                <a href="#" class="nav-link text-stone-700 dark:text-stone-300">Home</a>
+                <a href="#activities" class="nav-link text-stone-700 dark:text-stone-300">Activities</a>
+                <a href="#schedule" class="nav-link text-stone-700 dark:text-stone-300">Schedule</a>
+                <a href="#guests" class="nav-link text-stone-700 dark:text-stone-300">Guests</a>
+            </div>
+
+            <div class="flex items-center">
+                <button id="themeToggle" class="p-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/10 transition-all border border-transparent hover:border-stone-200 dark:hover:border-white/20">
+                    <i data-lucide="sun" class="hidden dark:block text-gold w-5 h-5"></i>
+                    <i data-lucide="moon" class="block dark:hidden text-maroon w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-24 pb-12">
+        <div class="relative z-10 text-center px-6 max-w-5xl">
+            <p class="font-serif italic text-lg md:text-xl text-stone-600 dark:text-stone-400 mb-6 reveal">
+                D. Y. Patil College of Engineering, Akurdi
+            </p>
+            <h2 class="text-3xl md:text-5xl font-cinzel font-bold text-maroon dark:text-white uppercase tracking-[0.2em] mb-4 reveal">
+                Inauguration Ceremony
+            </h2>
+            <div class="flex items-center justify-center gap-6 my-6 reveal">
+                <div class="h-px bg-gold/40 w-16 md:w-32"></div>
+                <span class="font-serif italic text-2xl text-gold">of</span>
+                <div class="h-px bg-gold/40 w-16 md:w-32"></div>
+            </div>
+            
+            <h1 class="text-6xl md:text-9xl font-cinzel font-black tracking-tighter mb-6 reveal text-maroon dark:text-darkAccent drop-shadow-sm">
+                ANVESHIKA
+            </h1>
+            
+            <p class="text-xl md:text-2xl font-serif italic text-stone-800 dark:text-stone-200 mb-10 reveal">
+                A Research and Tech-Driven IKS Club
+            </p>
+
+            <!-- UPDATED: Interactive Action Boxes -->
+            <div class="flex flex-wrap justify-center gap-6 mt-10 reveal">
+                <!-- Event Details Box -->
+                <a href="#schedule" class="flex items-center gap-4 bg-white/70 dark:bg-white/5 backdrop-blur-md px-8 py-5 rounded-2xl border border-gold/30 shadow-lg hover:border-gold hover:scale-105 transition-all group">
+                    <div class="p-3 bg-maroon/10 dark:bg-gold/10 rounded-xl text-maroon dark:text-gold group-hover:bg-maroon group-hover:text-white dark:group-hover:bg-gold dark:group-hover:text-black transition-colors">
+                        <i data-lucide="calendar" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">View Timeline</span>
+                        <span class="text-lg font-cinzel font-bold uppercase tracking-widest text-maroon dark:text-stone-100">Event Details</span>
+                    </div>
+                </a>
+
+                <!-- Get Invitation Box -->
+                <button onclick="openInvitation()" class="flex items-center gap-4 bg-white/70 dark:bg-white/5 backdrop-blur-md px-8 py-5 rounded-2xl border border-gold/30 shadow-lg hover:border-gold hover:scale-105 transition-all group">
+                    <div class="p-3 bg-gold/10 rounded-xl text-gold group-hover:bg-gold group-hover:text-black transition-colors">
+                        <i data-lucide="mail-open" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">Digital Card</span>
+                        <span class="text-lg font-cinzel font-bold uppercase tracking-widest text-maroon dark:text-stone-100">Get Invitation</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Invitation Modal -->
+    <div id="invitationModal" class="fixed inset-0 z-[100] invisible opacity-0 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="relative max-w-2xl w-full bg-white dark:bg-darkSurface rounded-3xl overflow-hidden shadow-2xl transform transition-transform scale-95" id="modalContent">
+            <button onclick="closeInvitation()" class="absolute top-4 right-4 z-10 p-2 bg-black/20 hover:bg-black/40 text-white rounded-full transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            
+            <div class="p-1 md:p-2 bg-gold">
+                <img src="INVITATION (4).jpg" alt="Official Invitation" class="w-full h-auto rounded-2xl shadow-inner">
+            </div>
+            
+            <div class="p-6 text-center">
+                <p class="font-serif italic text-stone-600 dark:text-stone-400 mb-4">We cordially invite you to witness the beginning of a new era.</p>
+                <button onclick="closeInvitation()" class="px-8 py-3 bg-maroon text-white font-cinzel font-bold rounded-xl hover:bg-stone-800 transition-colors uppercase tracking-widest text-sm">Close Invitation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activities Section -->
+    <section id="activities" class="py-24 relative bg-stone-50/80 dark:bg-darkSurface/30 transition-colors">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20 reveal">
+                <span class="text-gold font-bold tracking-[0.4em] text-xs uppercase block mb-4">Core Pillars</span>
+                <h2 class="text-4xl md:text-6xl font-cinzel font-bold text-maroon dark:text-white mb-6">Club Activities</h2>
+                <div class="w-24 h-1.5 bg-gold mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="bg-white dark:bg-darkSurface rounded-[3rem] p-10 md:p-14 shadow-2xl border border-gold/10 dark:border-white/5 reveal group">
+                    <div class="w-16 h-16 bg-maroon/5 dark:bg-darkAccent/10 rounded-2xl flex items-center justify-center mb-8 text-maroon dark:text-darkAccent group-hover:scale-110 transition-transform">
+                        <i data-lucide="flower-2" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-6 font-cinzel text-maroon dark:text-white uppercase tracking-wider">Gudi Padwa Celebration</h3>
+                    <p class="text-stone-600 dark:text-stone-400 leading-relaxed text-lg mb-8 font-serif">
+                        Marking the auspicious start of the Hindu New Year. We embrace the tradition of victory and prosperity through dedicated rituals that bridge our ancient heritage with contemporary academic life.
+                    </p>
+                    <div class="inline-flex items-center gap-2 text-gold font-cinzel font-black text-sm uppercase tracking-[0.2em] border-b-2 border-gold/30 pb-1">
+                        <span>Traditional Roots</span>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-darkSurface rounded-[3rem] p-10 md:p-14 shadow-2xl border border-gold/10 dark:border-white/5 reveal group" style="transition-delay: 0.1s">
+                    <div class="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center mb-8 text-gold group-hover:scale-110 transition-transform">
+                        <i data-lucide="microscope" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-6 font-cinzel text-maroon dark:text-white uppercase tracking-wider">Poster Presentation</h3>
+                    <p class="text-stone-600 dark:text-stone-400 leading-relaxed text-lg mb-8 font-serif">
+                        Students showcase technical research posters exploring Indian Knowledge Systems (IKS), spanning topics from Vedic Mathematics to ancient metallurgical techniques and modular architecture.
+                    </p>
+                    <div class="inline-flex items-center gap-2 text-maroon dark:text-darkAccent font-cinzel font-black text-sm uppercase tracking-[0.2em] border-b-2 border-maroon/30 dark:border-darkAccent/30 pb-1">
+                        <span>Modern Research</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Schedule Section -->
+    <section id="schedule" class="py-24 bg-white dark:bg-darkBg transition-colors">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-20 reveal">
+                <h2 class="text-4xl md:text-6xl font-cinzel font-bold text-maroon dark:text-white mb-6 uppercase tracking-widest">The Timeline</h2>
+                <div class="w-24 h-1.5 bg-maroon dark:bg-gold mx-auto rounded-full"></div>
+            </div>
+
+            <div class="space-y-10">
+                <div class="flex flex-col md:flex-row bg-stone-50 dark:bg-darkSurface rounded-[2.5rem] overflow-hidden border border-gold/10 dark:border-white/5 shadow-xl reveal">
+                    <div class="md:w-48 bg-maroon dark:bg-gold p-10 flex flex-col items-center justify-center text-white dark:text-darkBg shrink-0">
+                        <span class="text-xs font-black uppercase tracking-[0.3em] opacity-80 mb-2">Morning</span>
+                        <span class="text-4xl font-cinzel font-black">10:00</span>
+                    </div>
+                    <div class="p-10 flex-grow">
+                        <h4 class="text-2xl font-cinzel font-bold mb-6 text-maroon dark:text-darkAccent uppercase tracking-wide">Phase I: Inauguration</h4>
+                        <div class="space-y-4">
+                            <p class="ritual-item text-stone-700 dark:text-stone-300 font-medium">Traditional hoisting of the Gudi.</p>
+                            <p class="ritual-item text-stone-700 dark:text-stone-300 font-medium">Auspicious Saraswati Pujan & Deep Prajwalan.</p>
+                            <p class="ritual-item text-stone-700 dark:text-stone-300 font-medium italic font-serif">"Opening the gates of ancient wisdom through prayer."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row bg-stone-50 dark:bg-darkSurface rounded-[2.5rem] overflow-hidden border border-gold/10 dark:border-white/5 shadow-xl reveal" style="transition-delay: 0.1s">
+                    <div class="md:w-48 bg-gold dark:bg-maroon p-10 flex flex-col items-center justify-center text-white shrink-0">
+                        <span class="text-xs font-black uppercase tracking-[0.3em] opacity-80 mb-2">Afternoon</span>
+                        <span class="text-4xl font-cinzel font-black">11:30</span>
+                    </div>
+                    <div class="p-10 flex-grow">
+                        <h4 class="text-2xl font-cinzel font-bold mb-6 text-maroon dark:text-darkAccent uppercase tracking-wide">Phase II: Technical Gala</h4>
+                        <div class="space-y-4">
+                            <p class="ritual-item text-stone-700 dark:text-stone-300 font-medium">IKS Poster Gallery Walk & Evaluation.</p>
+                            <p class="ritual-item text-stone-700 dark:text-stone-300 font-medium">Keynote Address by the Chief Guest.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Guests Section -->
+    <section id="guests" class="py-24 bg-stone-50/80 dark:bg-darkSurface/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20 reveal">
+                <h2 class="text-4xl md:text-6xl font-cinzel font-bold text-maroon dark:text-white mb-6 uppercase tracking-widest">Patrons & Guests</h2>
+                <div class="w-24 h-1.5 bg-gold mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="bg-white dark:bg-darkBg p-12 rounded-[3.5rem] text-center border border-gold/10 dark:border-white/5 reveal shadow-lg">
+                    <div class="w-28 h-28 rounded-full bg-stone-100 dark:bg-darkSurface mx-auto mb-8 flex items-center justify-center border-2 border-gold/30">
+                        <i data-lucide="user" class="w-12 h-12 text-stone-400"></i>
+                    </div>
+                    <h3 class="font-cinzel font-bold text-xl mb-2 text-maroon dark:text-white uppercase tracking-wider">TBA</h3>
+                    <p class="text-gold font-serif italic text-lg">Chief Guest</p>
+                </div>
+
+                <div class="bg-white dark:bg-darkBg p-12 rounded-[3.5rem] text-center border-2 border-gold/40 reveal shadow-2xl relative overflow-hidden transform hover:-translate-y-2 transition-all" style="transition-delay: 0.1s">
+                    <div class="absolute -top-6 -right-6 p-10 opacity-5 text-gold">
+                        <i data-lucide="award" class="w-32 h-32"></i>
+                    </div>
+                    <div class="w-28 h-28 rounded-full bg-stone-100 dark:bg-darkSurface mx-auto mb-8 flex items-center justify-center border-2 border-maroon dark:border-darkAccent shadow-inner">
+                        <i data-lucide="shield-check" class="w-12 h-12 text-maroon dark:text-darkAccent"></i>
+                    </div>
+                    <h3 class="font-cinzel font-bold text-2xl mb-2 text-maroon dark:text-white uppercase tracking-widest">Dr. P. Malathi</h3>
+                    <p class="text-maroon dark:text-darkAccent font-serif italic font-black text-xl">Principal & Patron</p>
+                </div>
+
+                <div class="bg-white dark:bg-darkBg p-12 rounded-[3.5rem] text-center border border-gold/10 dark:border-white/5 reveal shadow-lg" style="transition-delay: 0.2s">
+                    <div class="w-28 h-28 rounded-full bg-stone-100 dark:bg-darkSurface mx-auto mb-8 flex items-center justify-center border-2 border-gold/30">
+                        <i data-lucide="users" class="w-12 h-12 text-stone-400"></i>
+                    </div>
+                    <h3 class="font-cinzel font-bold text-xl mb-2 text-maroon dark:text-white uppercase tracking-wider">TBA</h3>
+                    <p class="text-gold font-serif italic text-lg">Guest of Honor</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-maroon dark:bg-darkBg text-white py-20 border-t-[6px] border-gold">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="mb-10 flex justify-center">
+                <div class="p-3 bg-white rounded-full shadow-2xl">
+                    <img src="logo.jpeg" alt="Logo" class="w-20 h-20 object-contain rounded-full">
+                </div>
+            </div>
+            <h3 class="text-3xl font-cinzel font-black text-gold mb-3 tracking-[0.3em]">ANVESHIKA IKS CLUB</h3>
+            <p class="text-sm opacity-50 uppercase tracking-[0.5em] font-bold mb-12">DYPCOE Akurdi, Pune</p>
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8 pt-12 border-t border-white/10 text-[11px] uppercase tracking-[0.2em]">
+                <div class="opacity-40">&copy; 2026 Anveshika • Preserving the Past, Engineering the Future</div>
+                <div class="flex gap-8 font-black text-gold">
+                    <span class="hover:opacity-100 opacity-60 transition-opacity">Knowledge</span>
+                    <span class="hover:opacity-100 opacity-60 transition-opacity">Innovation</span>
+                    <span class="hover:opacity-100 opacity-60 transition-opacity">Dharma</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        // Modal Logic
+        const modal = document.getElementById('invitationModal');
+        const content = document.getElementById('modalContent');
+        
+        function openInvitation() {
+            modal.classList.remove('invisible');
+            modal.classList.add('opacity-100');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeInvitation() {
+            modal.classList.remove('opacity-100');
+            modal.classList.add('invisible');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            document.body.style.overflow = 'auto';
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeInvitation();
+        });
+
+        // Theme Toggle
+        const toggle = document.getElementById('themeToggle');
+        const applyTheme = () => {
+            if (localStorage.theme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        };
+        applyTheme();
+
+        toggle.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        });
+
+        // Scroll Reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Particle Canvas
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                if (!document.documentElement.classList.contains('dark')) return;
+                ctx.fillStyle = `rgba(250, 204, 21, ${this.opacity})`;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        for (let i = 0; i < 50; i++) particles.push(new Particle());
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('mainNav');
+            if (window.scrollY > 80) {
+                nav.classList.add('h-16', 'shadow-xl'); nav.classList.remove('h-20');
+            } else {
+                nav.classList.add('h-20'); nav.classList.remove('h-16', 'shadow-xl');
+            }
+        });
+    </script>
+</body>
+</html>
